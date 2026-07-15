@@ -1,0 +1,35 @@
+name: 'AI Code Review Assistant'
+description: 'Automatically reviews code changes in Pull Requests using Gemini AI or Static Baseline'
+author: 'AI Portfolio Developer'
+branding:
+  icon: 'eye'
+  color: 'blue'
+
+inputs:
+  backend-url:
+    description: 'The URL of the deployed AI Code Review backend'
+    required: true
+  github-token:
+    description: 'The GITHUB_TOKEN to fetch PR changes and post comments'
+    required: false
+    default: ${{ github.token }}
+  gemini-api-key:
+    description: 'Optional API key to use for server-side Gemini review directly'
+    required: false
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+
+    - name: Run AI Code Review
+      shell: bash
+      env:
+        BACKEND_URL: ${{ inputs.backend-url }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        GEMINI_API_KEY: ${{ inputs.gemini-api-key }}
+      run: |
+        python "${{ github.action_path }}/review.py"

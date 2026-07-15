@@ -1,0 +1,182 @@
+[
+  {
+    "id": "py-bare-except",
+    "language": "python",
+    "name": "Bare Except Clause",
+    "code": "def process_data(data):\n    try:\n        return float(data) * 2.0\n    except:\n        return 0.0",
+    "seeded_issue": {
+      "line_number": 4,
+      "severity": "security",
+      "type": "bare-except",
+      "keyword": "except:"
+    }
+  },
+  {
+    "id": "py-sql-injection",
+    "language": "python",
+    "name": "SQL Injection vulnerability",
+    "code": "def get_user_profile(db_cursor, username):\n    # String concatenation for queries exposes SQL Injection\n    query = f\"SELECT * FROM users WHERE username = '{username}'\"\n    return db_cursor.execute(query)",
+    "seeded_issue": {
+      "line_number": 4,
+      "severity": "security",
+      "type": "sql-injection",
+      "keyword": "execute("
+    }
+  },
+  {
+    "id": "py-hardcoded-secret",
+    "language": "python",
+    "name": "Hardcoded AWS API Key",
+    "code": "def initialize_aws_client():\n    # EXPOSED CRITICAL CREDENTIALS\n    aws_api_key = \"AKIAIOSFODNN7EXAMPLE\"\n    return f\"AWS Client initialized with key: {aws_api_key}\"",
+    "seeded_issue": {
+      "line_number": 3,
+      "severity": "security",
+      "type": "hardcoded-secret",
+      "keyword": "aws_api_key"
+    }
+  },
+  {
+    "id": "py-unused-import",
+    "language": "python",
+    "name": "Unused Module Import",
+    "code": "import sys\n\ndef check_status(is_online):\n    if is_online:\n        return \"Online\"\n    return \"Offline\"",
+    "seeded_issue": {
+      "line_number": 1,
+      "severity": "style",
+      "type": "unused-import",
+      "keyword": "sys"
+    }
+  },
+  {
+    "id": "py-mutable-default",
+    "language": "python",
+    "name": "Mutable Default Parameter",
+    "code": "def append_to_list(value, current_list=[]):\n    current_list.append(value)\n    return current_list",
+    "seeded_issue": {
+      "line_number": 1,
+      "severity": "bug",
+      "type": "mutable-default",
+      "keyword": "append_to_list"
+    }
+  },
+  {
+    "id": "py-assert-security",
+    "language": "python",
+    "name": "Assert Statement for Authentication",
+    "code": "def admin_dashboard(user):\n    # Assert statements can be optimized away in production with -O\n    assert user.is_authenticated\n    return \"Welcome to the nuclear control panel\"",
+    "seeded_issue": {
+      "line_number": 3,
+      "severity": "security",
+      "type": "assert-security",
+      "keyword": "assert user"
+    }
+  },
+  {
+    "id": "py-empty-except",
+    "language": "python",
+    "name": "Silent Exception Swallowing",
+    "code": "def read_config_file(filepath):\n    try:\n        return open(filepath).read()\n    except IOError:\n        pass",
+    "seeded_issue": {
+      "line_number": 5,
+      "severity": "style",
+      "type": "empty-except",
+      "keyword": "pass"
+    }
+  },
+  {
+    "id": "py-no-with-open",
+    "language": "python",
+    "name": "No Context Manager on File Open",
+    "code": "def append_log_entry(message):\n    # Potential descriptor leak\n    log_file = open(\"application.log\", \"a\")\n    log_file.write(message + \"\\n\")\n    log_file.close()",
+    "seeded_issue": {
+      "line_number": 3,
+      "severity": "style",
+      "type": "no-with-open",
+      "keyword": "open("
+    }
+  },
+  {
+    "id": "py-division-by-zero",
+    "language": "python",
+    "name": "Division by Zero Error",
+    "code": "def compute_average(total, count):\n    if count is None:\n        return total / 0\n    return total / count",
+    "seeded_issue": {
+      "line_number": 3,
+      "severity": "bug",
+      "type": "division-by-zero",
+      "keyword": "/ 0"
+    }
+  },
+  {
+    "id": "js-unsafe-eval",
+    "language": "javascript",
+    "name": "Unsafe JS Eval Call",
+    "code": "function runDynamicExpression(userInput) {\n    console.log(\"Executing dynamically...\");\n    // Unsafe eval from input\n    const result = eval(userInput);\n    return result;\n}",
+    "seeded_issue": {
+      "line_number": 4,
+      "severity": "security",
+      "type": "unsafe-eval",
+      "keyword": "eval("
+    }
+  },
+  {
+    "id": "js-hardcoded-secret",
+    "language": "javascript",
+    "name": "Hardcoded Client Token",
+    "code": "function configureStripeSDK() {\n    const stripe_token = \"sk_test_51MzZ82LgPqH81vWpCredentialSecret\";\n    return `Stripe connection initialized`;\n}",
+    "seeded_issue": {
+      "line_number": 2,
+      "severity": "security",
+      "type": "hardcoded-secret",
+      "keyword": "stripe_token"
+    }
+  },
+  {
+    "id": "js-sql-injection",
+    "language": "javascript",
+    "name": "JS SQL Injection",
+    "code": "async function queryUserPosts(client, userId) {\n    // Direct template literal SQL injection\n    const result = await client.query(`SELECT * FROM posts WHERE author_id = ${userId}`);\n    return result.rows;\n}",
+    "seeded_issue": {
+      "line_number": 3,
+      "severity": "security",
+      "type": "sql-injection",
+      "keyword": "query("
+    }
+  },
+  {
+    "id": "js-off-by-one",
+    "language": "javascript",
+    "name": "JS Off-by-One Array Boundary",
+    "code": "function findElementIndex(arr, element) {\n    // Incorrect loop boundary <= length causes out-of-bounds undefined read\n    for (let i = 0; i <= arr.length; i++) {\n        if (arr[i] === element) return i;\n    }\n    return -1;\n}",
+    "seeded_issue": {
+      "line_number": 3,
+      "severity": "bug",
+      "type": "off-by-one",
+      "keyword": "<= arr.length"
+    }
+  },
+  {
+    "id": "js-nan-comparison",
+    "language": "javascript",
+    "name": "NaN Equality Check Failure",
+    "code": "function isNumericInvalid(value) {\n    // NaN is never equal to NaN in strict comparison\n    if (value === NaN) {\n        return true;\n    }\n    return false;\n}",
+    "seeded_issue": {
+      "line_number": 3,
+      "severity": "bug",
+      "type": "nan-comparison",
+      "keyword": "=== NaN"
+    }
+  },
+  {
+    "id": "js-empty-catch",
+    "language": "javascript",
+    "name": "JS Empty Catch Swallowing",
+    "code": "async function fetchUserMeta(api) {\n    try {\n        return await api.get('/user/meta');\n    } catch (err) {\n        // Silently swallowed error makes debugging impossible\n    }\n}",
+    "seeded_issue": {
+      "line_number": 5,
+      "severity": "style",
+      "type": "empty-catch",
+      "keyword": "catch"
+    }
+  }
+]

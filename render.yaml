@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: ai-code-reviewer-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+        description: "Your Gemini API Key"
+      - key: PYTHON_VERSION
+        value: 3.11.9
