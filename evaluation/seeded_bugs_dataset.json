@@ -178,5 +178,53 @@
       "type": "empty-catch",
       "keyword": "catch"
     }
+  },
+  {
+    "id": "py-logic-inverted-max",
+    "language": "python",
+    "name": "Logic bug: function returns minimum instead of maximum (no keyword pattern, requires reasoning)",
+    "code": "def get_larger_value(a, b):\n    if a < b:\n        return a\n    else:\n        return b",
+    "seeded_issue": {
+      "line_number": 2,
+      "severity": "bug",
+      "type": "logic-inverted-comparison",
+      "keyword": null
+    }
+  },
+  {
+    "id": "py-logic-discount-calc",
+    "language": "python",
+    "name": "Logic bug: discount is added instead of subtracted from price (no keyword pattern)",
+    "code": "def apply_discount(price, discount_percent):\n    discount_amount = price * (discount_percent / 100)\n    final_price = price + discount_amount\n    return final_price",
+    "seeded_issue": {
+      "line_number": 3,
+      "severity": "bug",
+      "type": "logic-wrong-operator",
+      "keyword": null
+    }
+  },
+  {
+    "id": "js-logic-skip-first-element",
+    "language": "javascript",
+    "name": "Logic bug: loop starts at index 1, silently skipping the first array element (no keyword pattern)",
+    "code": "function sumAll(numbers) {\n  let total = 0;\n  for (let i = 1; i < numbers.length; i++) {\n    total += numbers[i];\n  }\n  return total;\n}",
+    "seeded_issue": {
+      "line_number": 3,
+      "severity": "bug",
+      "type": "logic-wrong-loop-start",
+      "keyword": null
+    }
+  },
+  {
+    "id": "py-logic-inverted-boolean",
+    "language": "python",
+    "name": "Logic bug: validation condition is inverted, rejecting valid input (no keyword pattern)",
+    "code": "def is_valid_age(age):\n    if age >= 0 and age <= 120:\n        return False\n    return True",
+    "seeded_issue": {
+      "line_number": 2,
+      "severity": "bug",
+      "type": "logic-inverted-boolean",
+      "keyword": null
+    }
   }
 ]

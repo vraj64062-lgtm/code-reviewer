@@ -134,7 +134,24 @@ If you are using this project in your portfolio, here is how you can frame the e
 > - **Designed and built** a hybrid, production-grade automated code review platform using FastAPI and React, supporting direct web submissions and a zero-dependency Pull Request GitHub Action.
 > - **Created** a custom rule-based Python AST linter and regex-based fallback engine, achieving a **100% operational availability** rate and complete robustness during API rate-limits.
 > - **Engineered** a structural evaluation harness testing 15 high-fidelity seeded vulnerabilities (SQL injections, hardcoded secrets, off-by-one errors) and 7 clean control baselines (including 2 adversarial regression tests for a false-positive bug found through manual testing).
-> - **Achieved a 100% bug detection rate (15/15)** with **0% false positives (0/7)** in baseline static analysis mode, with sub-millisecond average latency per file (no LLM call required in baseline mode).
+> - **Achieved a 78.9% bug detection rate (15/19)** with **0% false positives (0/7)** in baseline static analysis mode, and sub-millisecond average latency per file (no LLM call required in baseline mode). The 4 missed cases are deliberate — genuine logic bugs (inverted comparisons, wrong arithmetic operators, off-by-one loop bounds) with no detectable keyword pattern, included specifically to measure the gap between pattern-matching and real reasoning. Run `eval_harness.py --use-gemini` to measure how much of that gap an LLM-based review closes.
+
+## 🧠 Baseline pattern-matching vs. genuine logic review
+
+It's important to be precise about what this tool actually does, since "code review" can mean very
+different things. In **baseline mode**, this is a static-analysis pattern-matcher — it recognizes a
+fixed list of known bug signatures (SQL injection via string concatenation, bare `except:`, unsafe
+`eval()`, hardcoded secrets, off-by-one against `.length`, etc.). It has no understanding of what your
+code is *trying* to do, so genuine logic errors — an inverted comparison, a wrong arithmetic operator,
+a loop that silently skips the first element — are invisible to it. The evaluation dataset makes this
+explicit: 4 of the 19 seeded bugs are pure logic errors with no keyword pattern, and baseline mode
+correctly misses all 4 while still catching all 15 pattern-based bugs (78.9% overall, by design, not
+by failure).
+
+**Gemini mode** is where real logic review becomes possible, since an LLM can reason about intent
+rather than just match text patterns. Run the evaluation with `--use-gemini` and a real API key to get
+a measured number for how well it closes this gap — don't claim "catches logic bugs" on a resume
+without having actually run and recorded that number yourself.
 
 ## 🐛 Bug found and fixed through manual testing
 
