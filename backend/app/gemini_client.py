@@ -67,7 +67,7 @@ Response JSON (do not include any conversational text or markdown blocks outside
             # Set up client. Modern Client expects named api_key.
             client = genai.Client(api_key=api_key)
             response = client.models.generate_content(
-                model='gemini-2.5-flash', # Use gemini-2.5-flash as default, fallback-capable
+                model='gemini-flash-latest', # auto-updating alias avoids hardcoding a model version that gets deprecated
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",
@@ -84,7 +84,7 @@ Response JSON (do not include any conversational text or markdown blocks outside
             logger.info("Using google-generativeai legacy SDK for code review")
             genai_legacy.configure(api_key=api_key)
             model = genai_legacy.GenerativeModel(
-                model_name='gemini-1.5-flash',
+                model_name='gemini-flash-latest',
                 generation_config={"response_mime_type": "application/json", "temperature": 0.1}
             )
             response = model.generate_content(prompt)

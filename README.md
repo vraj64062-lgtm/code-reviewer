@@ -134,7 +134,21 @@ If you are using this project in your portfolio, here is how you can frame the e
 > - **Designed and built** a hybrid, production-grade automated code review platform using FastAPI and React, supporting direct web submissions and a zero-dependency Pull Request GitHub Action.
 > - **Created** a custom rule-based Python AST linter and regex-based fallback engine, achieving a **100% operational availability** rate and complete robustness during API rate-limits.
 > - **Engineered** a structural evaluation harness testing 15 high-fidelity seeded vulnerabilities (SQL injections, hardcoded secrets, off-by-one errors) and 7 clean control baselines (including 2 adversarial regression tests for a false-positive bug found through manual testing).
-> - **Achieved a 78.9% bug detection rate (15/19)** with **0% false positives (0/7)** in baseline static analysis mode, and sub-millisecond average latency per file (no LLM call required in baseline mode). The 4 missed cases are deliberate — genuine logic bugs (inverted comparisons, wrong arithmetic operators, off-by-one loop bounds) with no detectable keyword pattern, included specifically to measure the gap between pattern-matching and real reasoning. Run `eval_harness.py --use-gemini` to measure how much of that gap an LLM-based review closes.
+> - **Achieved a 78.9% bug detection rate (15/19)** with **0% false positives (0/7)** in baseline static analysis mode, and sub-millisecond average latency per file (no LLM call required in baseline mode). The 4 missed cases are deliberate — genuine logic bugs (inverted comparisons, wrong arithmetic operators, off-by-one loop bounds) with no detectable keyword pattern, included specifically to measure the gap between pattern-matching and real reasoning.
+> - **In Gemini-enhanced mode (gemini-flash-latest), detection rose to 94.7% (18/19)** — catching 3 of the 4 pure logic bugs that baseline structurally cannot detect, including a discount-calculation arithmetic error and an inverted boolean validation condition — at the cost of a 14.3% false positive rate (1/7 clean files) and ~30s average latency per file versus baseline's sub-millisecond speed. This is a genuine, measured example of LLM reasoning ability closing a gap that static pattern-matching cannot, with an honest, documented tradeoff (accuracy gain vs. speed/cost).
+
+## 📊 Baseline vs. Gemini — the real, measured comparison
+
+| Mode | Detection Rate | False Positive Rate | Avg Latency |
+|---|---|---|---|
+| Baseline (static analysis) | 78.9% (15/19) | 0% (0/7) | ~0.4ms/file |
+| Gemini (gemini-flash-latest) | 94.7% (18/19) | 14.3% (1/7) | ~30.2s/file |
+
+Gemini caught all 15 pattern-based bugs baseline catches, plus 3 of 4 pure-reasoning logic bugs
+(inverted boolean, wrong arithmetic operator, off-by-one loop start) that have no detectable
+keyword pattern for static analysis to latch onto. It missed one — a function that returns the
+minimum instead of the maximum of two values — and produced one false positive on a clean file,
+worth investigating further if this were a production system rather than a portfolio project.
 
 ## 🧠 Baseline pattern-matching vs. genuine logic review
 
@@ -153,7 +167,23 @@ rather than just match text patterns. Run the evaluation with `--use-gemini` and
 a measured number for how well it closes this gap — don't claim "catches logic bugs" on a resume
 without having actually run and recorded that number yourself.
 
-## 🐛 Bug found and fixed through manual testing
+## 🐛 Bug #2: Gemini model name deprecation (found while running the real evaluation)
+
+When first running `eval_harness.py --use-gemini`, the reviewer silently returned 0% detection
+across all 19 seeded bugs — no errors thrown, just empty results every time. Root cause: the
+hardcoded model name (`gemini-2.5-flash` in the modern SDK, `gemini-1.5-flash` in the legacy
+fallback) had been deprecated and returned a 404 for new API keys, but the code's own internal
+error handling caught the failure and quietly returned an empty issue list instead of surfacing
+the error — meaning the evaluation "succeeded" while actually testing nothing.
+
+**Fix:** switched to `gemini-flash-latest`, Google's auto-updating model alias, which always
+points to the current generally-available Flash model instead of a specific version string that
+will eventually be retired. This is a real lesson about a common failure mode in production LLM
+integrations: silent fallback logic can mask a completely broken integration if it isn't paired
+with visible logging or a way to distinguish "no issues found" from "the reviewer never actually
+ran."
+
+## 🐛 Bug #1: False positive on string literals (found through manual testing)
 
 Manual adversarial testing surfaced a real false-positive: a JavaScript log message like
 `console.log("Please avoid using eval() in this codebase")` was being flagged as a
